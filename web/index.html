@@ -1,40 +1,152 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="nocturne">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#090f23">
+  <title>What was that light in the sky? Check a past sighting · CoolCode</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
+<a class="skip" href="#main">Skip to sighting</a>
+<div class="shell">
+  <nav class="links" aria-label="Site">
+    <a href="https://coolcode.ca/">← CoolCode.ca</a>
+    <a href="#sources">Sources &amp; method</a>
+    <a href="{{SOURCE_URL}}">Code ↗︎</a>
+  </nav>
+  <header class="mast">
     <h1>{{TITLE}}</h1>
     <p class="intro">{{DESCRIPTION}}</p>
     {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+  </header>
+  <main id="main" data-no-coolcode-discovery>
+    <noscript>Turn on JavaScript to compare your sighting in this browser. You can also check the source records below.</noscript>
+    <div class="examples" id="examples" aria-label="Worked examples" role="group"><strong>Try an example</strong></div>
+    <div class="grid">
+      <form id="form" aria-labelledby="form-title" autocomplete="off">
+        <h2 id="form-title">What did you see?</h2>
+        <label>Observer location<select id="site"></select></label>
+        <div class="pair" id="coords" hidden>
+          <label>Latitude °<input type="number" step="any" min="-90" max="90" id="lat" placeholder="49.1"></label>
+          <label>Longitude °<input type="number" step="any" min="-180" max="180" id="lon" placeholder="−122.6"></label>
+          <small>Decimal degrees. West and south are negative.</small>
+        </div>
+        <div class="pair">
+          <label>Local date<input id="day" required type="date" min="1932-01-01" max="2100-12-31"></label>
+          <label>24-hour time<input id="at" type="text" placeholder="HH:MM:SS" required maxlength="8" spellcheck="false"></label>
+        </div>
+        <div class="pair zone">
+          <label>Time zone<input id="zone" list="zones" required spellcheck="false" maxlength="80"></label>
+          <datalist id="zones"></datalist>
+          <label>Search window<select id="minutes">
+            <option value="1">±1 min</option><option value="5">±5 min</option>
+            <option value="15">±15 min</option><option value="30">±30 min</option><option value="60">±1 hour</option>
+          </select></label>
+        </div>
+        <label id="repeat" hidden>Repeated clock time<select id="fold"></select></label>
+        <div class="pair sight">
+          <label>Appearance<select id="shape">
+            <option value="unknown">Unsure</option><option value="streak">Quick streak</option>
+            <option value="curtain">Shifting glow</option><option value="glide">Moving dot</option>
+            <option value="blink">Blinking light</option><option value="fixed">Steady point</option>
+          </select></label>
+          <label>Direction<select id="direction"><option value="any">Unsure</option></select></label>
+        </div>
+        <p id="error" role="alert"></p>
+        <button class="primary" id="submit" type="submit" disabled>Check the sky <span aria-hidden="true">↗︎</span></button>
+        <small>Checks run in this tab. The examples use hypothetical sightings.</small>
+      </form>
+      <section id="summary" tabindex="-1" aria-labelledby="headline">
+        <div id="placeholder" role="status">Opening the archive…</div>
+        <div id="report" hidden>
+          <div class="top"><span id="observer"></span><strong id="utc"></strong></div>
+          <h2 id="headline" aria-live="polite"></h2>
+          <p id="lead"></p>
+          <div class="figure">
+            <svg id="sky" role="img" aria-labelledby="sky-title" viewBox="-136 -136 272 272">
+              <title id="sky-title">Compass with north up, east right and overhead in the centre</title>
+              <circle r="108" fill="#0a1636" stroke="#8b9dd1"/>
+              <path id="sector" fill="#8678ff" fill-opacity=".35" d="M0 0L-76.368 -76.368A108 108 0 0 1 76.368 -76.368Z"/>
+              <g stroke="#596f9e" fill="none">
+                <path d="M0 -108V108M-108 0H108M-76 -76L76 76M76 -76L-76 76" stroke-dasharray="2 4"/>
+                <circle r="72"/><circle r="36"/><circle r="102" stroke-width="4" stroke-dasharray="1.2 7.7"/>
+              </g>
+              <g fill="#f1f3ff" text-anchor="middle" font-size="14" font-weight="700">
+                <text y="-116">N</text><text x="122" y="5">E</text><text y="127">S</text><text x="-122" y="5">W</text>
+              </g>
+              <g fill="#c5ccee" font-size="10"><text x="4" y="83">30°</text><text x="4" y="47">60°</text></g>
+              <path d="M-4 0H4M0 -4V4" stroke="white"/><g id="dots"></g>
+            </svg>
+            <div class="legend"><h3>Sky compass</h3><p id="guide"></p><ul id="key"></ul>
+            <p id="sun"></p></div>
+          </div>
+          <div class="footline"><a href="#evidence">See evidence ↓</a><span id="selection"></span></div>
+        </div>
+      </section>
+    </div>
+    <section id="evidence" aria-labelledby="results" hidden>
+      <div class="line"><h2 id="results">Evidence</h2><div class="buttons">
+        <button id="copy" type="button">Copy link</button>
+        <button id="save" type="button">Save report ↓</button>
+      </div></div>
+      <p class="note" id="notice" role="status"></p>
+      <div class="cards">
+        <article id="fireball" class="orange"><h3>Fireballs</h3><div id="peaks"></div>
+          <a id="ledger" href="https://coolcode.ca/fireballledger/">Open Fireball Ledger ↗︎</a>
+        </article>
+        <article id="magnetic" class="green"><h3>Magnetic activity</h3><div id="kp"></div>
+          <a href="https://coolcode.ca/auroratrace/">Explore the 2024 storms ↗︎</a>
+        </article>
+        <article id="satellite" class="blue"><h3>Satellite passes</h3><div id="orbits"></div>
+          <a id="planner" href="https://coolcode.ca/satpasses/">Plan future passes ↗︎</a>
+        </article>
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+      <p id="clues"></p>
+      <section class="archive" aria-labelledby="archive-title">
+        <div>
+          <h3 id="archive-title">Looking at a recent night?</h3>
+          <p>Optionally check Fireball Ledger, Satellite Pass and <a href="https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json">NOAA’s last seven days</a>. They receive normal web requests including your IP address. No sighting details are sent. Reload to discard updates.</p>
+          <p id="update-note" role="status"></p>
+        </div>
+        <div><label>Saved edition<select id="edition"></select></label><button type="button" id="refresh">Check for updates</button></div>
+      </section>
     </section>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
+    <section id="sources" aria-labelledby="source-title">
+      <h2 id="source-title">Sources &amp; limits</h2>
+      <p>Enter where you stood, then the local calendar date and time. Use UTC for an already converted timestamp. Look for independent photographs, video or reports before identifying a light.</p>
+      <p id="capture"></p>
+      <details>
+        <summary>What do the fireball records show?</summary>
+        <p><a href="https://cneos.jpl.nasa.gov/fireballs/">NASA/JPL CNEOS</a> publishes U.S. Government sensor detections. The <a href="https://ssd-api.jpl.nasa.gov/doc/fireball.html">catalogue</a> misses many meteors and reports can arrive late. Find the UTC date of peak brightness in the <a href="https://ssd-api.jpl.nasa.gov/fireball.api">original rows</a>. Latitude, longitude and altitude refer to that instant.</p>
+        <p>We match the time window inclusively. Ground distance uses a 6,371 km sphere. Direction and height above the horizon use WGS84 at sea level, treating the reported geoid altitude as approximate ellipsoid height. A missing altitude leaves visibility unknown. Terrain, atmospheric bending and clouds are excluded. A below-horizon peak does not describe the whole trajectory.</p>
+      </details>
+      <details>
+        <summary>Could an aurora have been visible?</summary>
+        <p><a href="https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt">GFZ’s three-hour Kp file</a> gives global magnetic activity, from 0 to 9. Use the UTC day and columns Kp1 (00–03) through Kp8 (21–24). We show the bin containing your instant even when your time window crosses a boundary. D = 0 means preliminary. Missing values stay blank. Optional NOAA estimates fill gaps only.</p>
+        <p>At Kp 5 or above, <a href="https://www.swpc.noaa.gov/products/planetary-k-index">storm activity</a> can push auroras farther from the poles. The index cannot show local visibility. Darkness, magnetic latitude and weather matter. <a href="https://www.swpc.noaa.gov/phenomena/aurora">NOAA aurora guide</a>.</p>
+        <p>Kp adapted to three-hour steps from Geomagnetic Observatory Niemegk, GFZ Helmholtz Centre for Geosciences, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Matzka et al. (2021), <a href="https://doi.org/10.5880/Kp.0001">Geomagnetic Kp index</a> and <a href="https://doi.org/10.1029/2020SW002641">The geomagnetic Kp index and derived indices of geomagnetic activity</a>.</p>
+      </details>
+      <details>
+        <summary>How are satellite passes reconstructed?</summary>
+        <p>Each object needs <a href="https://celestrak.org/NORAD/documentation/gp-data-formats.php">CelesTrak orbital elements</a> close to the sighting. We use the nearest dated set per object from <a href="https://coolcode.ca/satpasses/elements.json">Satellite Pass</a>, and skip unsupported dates. Open each object list for the exact orbit reference time (epoch). The current download changes. The saved edition keeps the original elements.</p>
+        <p id="method"></p>
+        <p>These are SGP4 calculations with <a href="./vendor/SATELLITE-LICENSE.md">Satellite.js 6.0.1</a> and <a href="https://aa.usno.navy.mil/faq/sun_approx">US Naval Observatory solar equations</a>. Objects outside Earth’s approximate full shadow count as sunlit. Partial shade, manoeuvres, local obstruction, reflections and brightness can change the outcome. Aircraft and other spacecraft are outside this check.</p>
+      </details>
+      <details>
+        <summary>Time zones, privacy and sharing</summary>
+        <p>Check the UTC time against any camera clock. This browser supplies historical time zones, with local 2026 corrections for Vancouver, Edmonton and Yellowknife. Choose the occurrence when a clock repeats. Canadian city centres adapted from <a href="https://www.geonames.org/">GeoNames</a> and Satellite Pass, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+        <p>We don’t store your sighting. Opening Fireball Ledger passes the indicated UTC day. Satellite Pass receives the object number if available. Copy link includes your preset city, local time and selections in a URL fragment. Custom coordinates cannot be shared through this button. Saved text files include the coordinates. Anyone with either can read the included details.</p>
+      </details>
+    </section>
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+  <footer>By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode.ca</a> · {{ISSUE_LINK}}</footer>
+</div>
 </body>
 </html>

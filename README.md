@@ -1,229 +1,55 @@
-# CoolCode browser tool template
+# Explain the Light
 
-A starting point for independent tools at `coolcode.ca/<repo>/`: a working local-text
-example, responsive UI, Python standard-library build, Node tests, PR checks and Pages
-publication. No npm install is needed.
-
-## Using the example
+[Check a past sky sighting](https://coolcode.ca/explainthelight/) by place, time, direction and appearance. By Jeffrey Dyer.
 
 <!-- coolcode:guide -->
-The page opens with four city names and three cleaned lines. Edit the repeated Halifax entry to see the result change, or replace the example with your own list.
+Try the Manitoba flash at 20:12 on September 10, 2026 in The Pas. A NASA/JPL sensor peak came 11 seconds later, about 99 km northeast. Switch the direction to southwest and check again to see why a time match alone cannot identify a sighting.
 <!-- /coolcode:guide -->
 
-For a real tool, replace this paragraph with one or two plain-text sentences
-about an example, a limit or how to interpret the results. Keep the source,
-coverage, refresh behaviour and a worked example in this README as appropriate.
-When updating a tool, revise any details its behaviour has changed and keep the
-homepage's shorter data-source sentence in `tool.json` accurate.
-The hub imports the marked note into the catalogue README.
+## Try a comparison
 
-## One-time template setup
+The sightings are hypothetical. The observations and orbital elements come from the [December 18, 2026 edition](web/editions/2026-12-18.json). The browser compares evidence, without assigning probabilities.
 
-Enable **Settings → General → Template repository** here. This repository does not
-need Pages enabled: its workflow builds/tests but intentionally skips deployment.
-New copies also skip deployment until `scripts/init.py` sets the tool ID to match
-their repository name. This lets you create the repo before configuring Pages.
+| Example | What to check |
+|---|---|
+| [Manitoba flash](https://coolcode.ca/explainthelight/?example=manitoba) | On September 10, 2026, 20:12 in The Pas (53.825° N, 101.254° W) corresponds to September 11, 01:12 UTC. [Fireball Ledger](https://coolcode.ca/fireballledger/?day=2026-09-11) includes the 01:12:11 UTC sensor peak at 54.4° N, 100.1° W, 38 km high. From the preset, the model gives a 49° bearing and 20.5° elevation. The Sun was just below the horizon. |
+| [Halifax storm](https://coolcode.ca/explainthelight/?example=storm) | May 10, 2024 at 22:30 in Halifax falls in the first May 11 UTC bin, Kp 9. This planet-wide measurement cannot establish whether anyone saw an aurora at the site. Compare [Aurora Trace](https://coolcode.ca/auroratrace/) for ground measurements. |
+| [Vancouver ISS](https://coolcode.ca/explainthelight/?example=iss) | December 17, 2026 at 07:11 in Vancouver was 14:11 UTC. The ISS model places NORAD 25544 around 39° above the southwest horizon, using the 12:20:24 UTC epoch. The ISS was outside the modelled full shadow. A calculation gives no record of an actual sighting. |
 
-## Start a new tool
+Choose a Canadian city or enter coordinates in decimal degrees with west and south negative. Changing the city fills its time zone. Check the zone separately when typing coordinates or a camera time. Use a 24-hour clock, with optional seconds, and an IANA zone or UTC. The parser rejects skipped hours and offers both UTC times for an ambiguous hour. Historical offsets use the browser database. As in [Satellite Pass](https://github.com/jsdyer/satpasses), we account for the 2026 clock changes in [BC](https://news.gov.bc.ca/releases/2026AG0013-000209), [Alberta](https://www.alberta.ca/albertas-new-time-system-abt) and the [Northwest Territories](https://www.gov.nt.ca/en/newsroom/northwest-territories-ends-seasonal-time-change) at the affected presets. Always check the displayed UTC conversion.
 
-1. Select **Use this template → Create a new repository**, choose owner `jsdyer`,
-   a unique lowercase name such as `my-tool`, and public visibility.
-2. Clone the new repository. Use Python 3.12+ and Node 24+.
-3. Set the identity, using a slug that matches the repository name:
+## Inputs, interpretation and credit
 
-```sh
-python3 scripts/init.py my-tool --title "My Tool" --description "Describe what this tool does." --theme clay
-```
+- **Fireballs.** The original [NASA/JPL CNEOS](https://cneos.jpl.nasa.gov/fireballs/) [API v1.2](https://ssd-api.jpl.nasa.gov/doc/fireball.html) returned 1,074 U.S. Government sensor detections from April 15, 1988 to October 4, 2026. 888 include coordinates. Publication can lag months, records can change and many meteors go undetected. Match peak brightness time within the inclusive clock window. The edition stores UTC, signed latitude and longitude, and altitude in kilometres. Empty fields stay null. Distances use the haversine formula with radius 6,371 km. Look angles use Earth-fixed WGS84 coordinates, sea level at the observer, and approximate geoid height as ellipsoid height at the peak. A low angle is especially sensitive to this approximation, terrain and refraction. Direction describes the view **toward** peak brightness, independent of the object's path. An unknown altitude or a peak below the geometric horizon precludes a positive peak match.
+- **Magnetic conditions.** Adapted Kp only from the [GFZ historical file](https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Geomagnetic Observatory Niemegk, GFZ Helmholtz Centre for Geosciences. Matzka, J., Stolle, C., Yamazaki, Y., Bronkalla, O. and Morschhauser, A. (2021), [The geomagnetic Kp index and derived indices of geomagnetic activity](https://doi.org/10.1029/2020SW002641). Data credited to Matzka, J., Bronkalla, O., Tornow, K., Elger, K. and Stolle, C. (2021), [Geomagnetic Kp index, V. 1.0](https://doi.org/10.5880/Kp.0001). Each successive UTC day from 1932-01-01 through 2026-12-17 occupies nine characters in the initial edition. D means definitive (source flag 1 or 2), P provisional (0). The following eight base-36 digits encode Kp1 to Kp8 in thirds, starting at 00 UTC in three-hour bins. Divide by three. An underscore denotes a gap. Sunspot data are excluded. The chart shows four bins on either side of the sighting bin, independent of the time window. Kp ≥5 meets the [NOAA storm threshold](https://www.swpc.noaa.gov/products/planetary-k-index). Sky brightness, weather and magnetic latitude still matter.
+- **Orbital calculation.** Seven [CelesTrak](https://celestrak.org/NORAD/documentation/gp-data-formats.php) GP records from [Satellite Pass](https://coolcode.ca/satpasses/elements.json) retrieved on December 18, 2026 at 02:28:55 UTC. Select each object's closest epoch in the loaded sets. Only search windows entirely within 48 hours either side of that epoch qualify. Sample SGP4 at ten-second intervals. The spacecraft must be at least 10° high, outside the approximate conical umbra, with the Sun at least 6° below the horizon. Show the qualifying sample closest in time for each object. Elements can be newer than the sighting. The screen can miss short glints. Manoeuvres, errors in the orbital model, partial shade, brightness and local conditions can change visibility. Missing coverage precludes a reconstruction. Never infer empty skies from an empty list.
+- **Models and places.** The [U.S. Naval Observatory solar algorithm](https://aa.usno.navy.mil/faq/sun_approx) gives the Sun vector. [Satellite.js 6.0.1](https://github.com/shashwatak/satellite-js) is vendored for browser and offline calculation under [MIT](web/vendor/SATELLITE-LICENSE.md). The package integrity matches Satellite Pass. The timezone adaptations, city list and orbital screening build on [CoolCode’s Satellite Pass](https://github.com/jsdyer/satpasses), with rounded or adapted city centres credited to [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Reading the chart.** North is at the top, east on the right, horizon at the rim and zenith in the centre. A reported direction uses a broad ±45° sector. Direction and appearance influence the headline. All evidence remains visible. The checks cannot exclude aircraft, other orbital objects, planets, atmospheric effects or reflections.
 
-Choose a starting palette that suits the subject and varies the look of neighbouring tools.
-`clay` uses warm terracotta, `orchid` uses lavender, `cobalt` pairs blue with gold,
-and `lagoon` pairs deep teal with coral. Clay, orchid and the original `forest` adapt to
-dark mode. Cobalt and lagoon stay dark. Omitting `--theme` preserves the current choice.
-You can also edit `data-theme` directly on the HTML element. Replace the example layout
-and customize the palette in `web/style.css`. Check populated results, labels, focus and
-print output. Give each chart a text equivalent and distinguish series beyond colour.
+## Privacy and optional updates
 
-Review the category, tags and icon in `tool.json`. `access: "browser"` tells the main
-catalogue that the tool works immediately without installation. `--owner` supports a different
-GitHub owner, but only projects owned by `jsdyer` inherit the CoolCode domain.
+The tool runs locally after downloading its saved edition. No automatic location request or storage of form data. Shared CoolCode navigation and aggregate counting use the tool identity. A link created by **Copy link** carries the city, time, zone and other settings in a fragment. It excludes optional downloads and is disabled for custom locations. **Save report** creates plain text with the observer coordinates. Opening Fireball Ledger passes a UTC day. Satellite Pass can receive a NORAD number.
 
-4. Replace the example in `web/` and its tests. Open the real tool at a phone width. Can a
-   first-time visitor tell what is shown and try the main action? On a map, put the
-   selected place, meaning of the markers and observation date beside the map. On a
-   calculator, a labelled editable example can show the inputs and their result together.
-   If the tool needs the visitor’s own file or a live lookup, identify the input and what
-   they will get before asking for it. Update the privacy explanation, source attribution
-   and README for the finished tool. Keep the commitments link near the introduction on
-   the main page and each common-use page. Publish source and date details beside
-   data-backed results. Label external lookups and explain which inputs they send.
-5. Test and preview:
+**Check for updates** makes fixed, credential-free requests to CoolCode’s Fireball Ledger index and any newer capture, CoolCode’s Satellite Pass, and [NOAA SWPC’s recent Kp series](https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json). Hosts see network information including the IP address. No sighting parameters or referrer are sent. A failed source leaves prior data in place. NOAA estimates fill missing Kp bins only. The live orbit file covers a small period, so gaps between editions are expected. Reload to clear optional records. This project has no scheduled collector.
+
+## Expand or customize
+
+1. Edit [web/config.json](web/config.json) to add sites (unique id, name, lat, lon, zone), examples (one of the supported shape, direction and minute choices plus an edition), or the orbital age and elevation checks. Confirm the underlying sources and field names before changing download URLs. Add tests for new units or rules.
+2. To retain another dated edition, run `python3 scripts/capture.py "$(date -u +%F)"` on a later date. It performs one request per source, sequentially. Follow [JPL fair use](https://ssd-api.jpl.nasa.gov/) and [CelesTrak usage](https://celestrak.org/usage-policy.php). If the source is unavailable, keep the last edition. No automatic retries. To reuse original bytes, provide `--from-dir /path/to/responses` with files named `fireball`, `kp` and `satellite`. Checked time records ingestion. Orbital retrieval and observation epochs are separate. The importer validates the three feeds, rejects suspect shrinkage, and preserves source URLs and SHA-256 hashes. Review revisions before accepting a new baseline. Keep old files and example dates. The edition chooser can restore each saved file.
+3. Run the checks below and compare the three examples with their source fields. Inspect `git diff --check`. Commit the configuration, new files, edition index, documentation and tests using the GitHub noreply identity. Push to main with GitHub Pages configured for Actions. The workflow checks and deploys only `dist/`. Confirm all three public links, then synchronize the [catalogue lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md).
+
+## Build and verification
+
+Use Python 3.12 and Node 24. The build has no network dependency. Browser test setup needs Playwright and Chromium.
 
 ```sh
 node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -v
 python3 scripts/build.py
-python3 -m http.server 8000 --directory dist
-```
-
-Open `http://localhost:8000/`. The example trims lines, skips blanks and removes exact
-duplicates, preserving first-seen order and capitalization. It processes the text in tab memory. Update that explanation if your app behaves differently.
-
-CI also tests the browser flow and mobile layout at a project subpath. Replace the
-sample assertions in `tests/browser_smoke.py` when implementing your own UI. To run
-that check locally (optional for ordinary preview):
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
 python3 -m pip install -r tests/browser-requirements.txt
-python3 -m playwright install --with-deps chromium
+python3 -m playwright install chromium
 python3 tests/browser_smoke.py
-```
-
-Playwright is a test-only dependency; the app and its static build do not use it.
-
-## Expand or customize
-
-Every implemented tool should replace this section with its actual configuration
-path and a working example. A small `config.json` can hold default entities,
-query presets, source choices and request limits. Those defaults should be useful
-starting points, while visitors can enter other valid inputs whenever the source
-supports them. Keep provider limits explicit and separate from the starter list.
-
-Derive counts, filters and item validation from the current data. Do not require
-exactly the initial number of items. Add a test that expands the configuration,
-and keep historical captures readable when their coverage differs from today's
-watchlist. Display the selected capture date accurately.
-
-Document which changes need only a normal code push and which also need a data
-refresh. Include the refresh command or exact GitHub workflow and input, followed
-by the publication step. A successful code build need not mean a new collection
-has been fetched. The starter itself has no external collection or refresh.
-
-## Navigation on public pages
-
-Every public page that can be opened directly should show the current tool
-home link and the CoolCode search box. This includes results, records, maps,
-guides and source notes. Keep ordinary HTML links usable without JavaScript.
-
-Run all page generators before `finish_navigation(stage)`. For initialized
-CoolCode projects this adds the finder alone where neither shared bundle
-already supplies it. It leaves visit counting unchanged. Redirects and HTML
-fragments are skipped. Mark isolated inputs, embed-only documents and
-standalone exports with `data-no-coolcode-layout` on the body and leave out
-shared scripts there. Shared navigation hides in frames and print. Verify
-one nested URL on the published site, including keyboard use and mobile width.
-
-## Publish and register
-
-When the actual tool is ready, in the **new tool repository** set **Settings → Pages → Build and deployment →
-Source → GitHub Actions**. Push to `main`, or manually run **Browser tool · Check and
-publish** after enabling Pages. If the initial deployment ran before Pages was enabled,
-enable it and rerun. PRs only check/build and provide a downloadable preview artifact.
-
-Keep `{{VISIT_COUNTER}}` in the page head and `{{ISSUE_LINK}}` in the footer when replacing the starter UI. The build enables these for initialized CoolCode repositories. The shared counter records aggregate opens on coolcode.ca by public tool ID. Toolbox inputs and URL parameters are excluded. The issue link opens a reporting form with the tool already selected.
-
-Keep app-owned asset paths and module imports relative. Check `https://coolcode.ca/my-tool/`.
-Do not add a CNAME or set `coolcode.ca` as this project's custom domain; the account
-site supplies it. Only successful `main` builds deploy.
-
-After verifying the app, copy the reviewed object from `tool.json` into `data/tools.json`
-in [the main site](https://github.com/jsdyer/jsdyer.github.io). Each tool still builds
-independently. The hub generates the visitor Worker ID list, watchdog targets and sitemap; deploy and verify the affected services before considering the release complete. Update the hub record when listing metadata changes; the hub is the
-authority for discovery. Every change must follow the [mandatory lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md). App-only changes may leave integrations unchanged, but this must be checked; documentation, source fields, schedules and registration changes also require the hub update.
-
-The main site separates **Use in your browser** from **Install yourself**. An app
-that asks for a file is still a browser tool. Standalone Linux packages should start
-in their own repositories with their own build/release workflow, rather than copying
-this browser-only scaffold. Their hub record uses `access: "install"`, links to an
-installation guide, and includes `requirements`.
-
-## Files
-
-| Path | Purpose |
-| --- | --- |
-| `tool.json` | Page metadata and a ready-to-copy catalogue record |
-| `web/` | HTML, responsive CSS, DOM interactions and separate model logic |
-| `scripts/build.py` | Escape metadata and build `web/` into `dist/` |
-| `scripts/init.py` | Set a new project's identity |
-| `scripts/add_schedule_guard.py` | Add an opt-in guard for explicitly selected scheduled collectors |
-| `tests/` | Application and builder tests |
-| `.github/workflows/pages.yml` | Check PRs and publish successful main builds |
-| `AGENTS.md` | Instructions for future coding work |
-
-Namespace optional storage as `coolcode:<tool-id>:<key>`; CoolCode paths share a
-browser origin. Don't save pasted text/uploads by default. Document external APIs
-and send only the information needed for the selected action. Never embed secrets.
-
-Scheduled refresh is opt-in. Validate source data before deploying, display its date,
-and preserve the last good deployment on failure. Public-repository schedules can
-stop after 60 days without repository activity.
-
-When adding a collector with `on.schedule`, also keep `workflow_dispatch` available
-for the independent Linux server scheduler. Generate a separate schedule guard,
-listing every scheduled collector in the repository:
-
-```sh
-python3 scripts/add_schedule_guard.py --repository jsdyer/my-tool .github/workflows/pages.yml
-```
-
-Replace the repository and workflow paths with the real values. Review the generated
-allowlist, commit `.github/workflows/schedule-guard.yml`, and verify its first push
-run. Re-run the command with the complete list when adding, renaming or removing a
-collector. The guard runs weekly, independently of collector failures, and calls
-GitHub's enable-workflow API for those paths and itself. It restores workflows
-disabled for inactivity and preserves manually disabled workflows. It does not
-fetch data, create dummy commits or change source/check timestamps.
-
-This is an interim mitigation: GitHub does not document active-workflow renewal as
-a permanent exemption, and scheduled runs can be delayed or dropped. Register the
-collector and its freshness expectations in the independent server scheduler too.
-Document its real data check, collection and publication steps in the tool README.
-The starter has no scheduled collector and therefore ships no recurring guard job.
-
-Templates don't propagate future edits automatically. Adopt fixes explicitly and
-consider a versioned reusable workflow once several tools confirm the shared process.
-Choose and add the intended software license before distributing a new project.
-
-## Search metadata
-
-Initialize the page title with a concise task phrase, while keeping the creative
-app name in `--title`:
-
-```sh
-python3 scripts/init.py line-cleaner --title "Line Cleaner" --description "Trim lines and remove exact duplicates in your browser." --search-title "Trim Lines & Remove Duplicates"
-```
-
-The build adds static `WebApplication` JSON-LD, a free CAD offer and social metadata.
-For initialized jsdyer tools it also adds the canonical CoolCode URL. Forks and the
-uninitialized template do not claim a CoolCode canonical. Review the application
-category in `scripts/build.py` when adapting the tool; the starter is a utility.
-Do not invent ratings or reviews. Search markup does not guarantee a rich result.
-
-For a saved public dataset, pass Dataset objects to `add_search_metadata` from the
-app builder, with actual source attribution, licence, coverage and download URLs.
-Derive counts and dates from the same snapshot used by the app and show those details
-on the page. Keep source edition, retrieval and page-build time distinct. Omit an
-unknown source modification date instead of setting it to the current build time.
-Read the hub's `docs/search-discovery.md` for the release checklist.
-
-## Publish a preconfigured common-use page
-
-Choose a task that works on arrival. Give it its own HTML title, heading, short description, and a starting result a visitor can change. The starter can build reviewed pages from a repository-level `common-pages/` directory. The optional example under `examples/` cleans a duplicate city list and shows the original and cleaned values in its first HTML response.
-
-To preview the example with the starter application:
-
-```sh
-cp -r examples/common-pages common-pages
-python3 scripts/build.py
 python3 -m http.server 8000 --directory dist
 ```
 
-Open `http://localhost:8000/remove-duplicate-cities/` and edit the list. New tools can use their own calculator, filters and source data in place of this example. For each published page:
-
-1. Add its directory slug, task title and description to `common-pages/manifest.json` and its HTML to `common-pages/<slug>.html`. The builder accepts one lowercase slug per page.
-2. Reference shared assets through `{{ASSET_PREFIX}}` in that HTML, retain the root tool ID and reporting placeholders, and use relative links within the tool. The builder generates that page's canonical and social metadata. The primary landing page keeps its existing search title. The root page's `<!-- common-use-links -->` marker renders links to the configured pages.
-3. Test the working preset from its actual directory. Check its static result, editable inputs, canonical, assets and stats ID. A tool that generates its own pages can perform these same checks in its custom builder.
-4. Add a matching entry to the existing tool's hub record in `data/tools.json`, for example `"use_cases": [{"title": "Remove duplicate cities from a list", "path": "remove-duplicate-cities/"}]`. Push the working app, verify the public URL, then publish its catalogue and sitemap entry.
-
-The default build publishes only the main tool. Publishing an example requires explicitly copying or authoring its definitions. Keep personal inputs and transient combinations out of common-use URLs.
+Set `CHROMIUM_PATH` to use a local executable. The smoke suite verifies time conversion, repeated and skipped hours, chart evidence, sharing, exports and unavailable feeds at 360 and 1280 pixels. It uses fixed responses for optional network calls.

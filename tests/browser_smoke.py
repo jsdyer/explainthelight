@@ -1,16 +1,16 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Exercise the complete sighting flow, in a project subpath with external requests blocked."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
 from pathlib import Path
 import shutil
 import tempfile
-import sys
 import threading
+from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -18,76 +18,110 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
-def main():
-    screenshots = ROOT / "browser-checks"
+def fits(page):
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def exercise(browser, base, width, screenshots):
+    context=browser.new_context(viewport=dict(width=width,height=900),timezone_id='Asia/Tokyo',
+                                permissions=['clipboard-read','clipboard-write'])
+    page=context.new_page()
+    errors=[]
+    external=[]
+    def intercept(route):
+        url=urlparse(route.request.url)
+        if url.hostname=='127.0.0.1' and url.path.startswith('/explainthelight/'):
+            return route.continue_()
+        if url.path=='/assets/tool-metrics.js':
+            return route.fulfill(status=200,body='',content_type='application/javascript')
+        external.append(route.request.url)
+        if url.path=='/products/noaa-planetary-k-index.json':
+            return route.fulfill(json=[dict(time_tag='2026-12-18T00:00:00',Kp=0.33,station_count=8)])
+        return route.abort()
+    page.route('**/*',intercept)
+    page.on('pageerror',lambda exc:errors.append(str(exc)))
+    page.goto(base+'?example=manitoba')
+    page.wait_for_selector('#report')
+    text=page.inner_text
+    assert text('#utc')=='2026-09-11 01:12:00 UTC'
+    assert '11 s later' in text('#fireball') and '99 km' in text('#fireball')
+    assert 'Kp 1 / 9' in text('#magnetic') and 'No suitable orbit' in text('#orbits')
+    assert page.get_attribute('#ledger','href')=='https://coolcode.ca/fireballledger/?day=2026-09-11'
+    assert '49° NE' in text('#key')
+    fits(page)
+    page.screenshot(path=screenshots/f'manitoba-{width}.png',full_page=True)
+    page.click('#example-storm')
+    assert 'Kp 9 / 9' in text('#magnetic')
+    assert 'storm' in text('#headline')
+    page.click('#example-iss')
+    assert '241° SW' in text('#orbits') and 'International Space Station' in text('#orbits')
+    assert '2026-12-17 14:11:00 UTC' in text('#utc')
+    page.click('#copy')
+    page.wait_for_function("document.querySelector('#notice').textContent.startsWith('Copied')")
+    saved=page.evaluate('navigator.clipboard.readText()')
+    assert '#sighting=' in saved and 'site=vancouver' in saved and 'lat=' not in saved
+    page.goto('about:blank')
+    page.goto(saved)
+    page.wait_for_selector('#report')
+    assert '241° SW' in text('#orbits')
+    fits(page)
+    page.select_option('#site','custom')
+    assert not page.is_visible('#report')
+    page.fill('#lat','53.825')
+    page.fill('#lon','-101.254')
+    page.fill('#day','2026-09-11')
+    page.fill('#at','01:12:00')
+    page.fill('#zone','UTC')
+    page.select_option('#shape','streak')
+    page.select_option('#direction','NE')
+    page.click('#submit')
+    assert '99 km' in text('#fireball')
+    assert page.is_disabled('#copy')
+    assert '-101.254' not in page.url
+    with page.expect_download() as download:
+        page.click('#save')
+    report=Path(download.value.path()).read_text()
+    assert '-101.254' in report and '01:12:11 UTC' in report
+    page.select_option('#site','toronto')
+    page.fill('#at','02:15')
+    page.fill('#day','2024-03-10')
+    page.click('#submit')
+    assert 'skipped' in text('#error')
+    page.fill('#day','2024-11-03')
+    page.fill('#at','01:30')
+    page.click('#submit')
+    assert 'twice' in text('#error')
+    page.select_option('#fold',index=2)
+    page.click('#submit')
+    assert '06:30:00 UTC' in text('#utc')
+    assert not external, external
+    page.fill('#zone','UTC')
+    page.fill('#day','2026-12-18')
+    page.click('#submit')
+    assert 'No Kp reading' in text('#magnetic')
+    page.click('#refresh')
+    page.wait_for_function("document.querySelector('#update-note').textContent.includes('NOAA loaded')")
+    assert 'Kp 0.33' in text('#magnetic') and 'NOAA estimate' in text('#magnetic')
+    assert 'saved data retained' in text('#update-note')
+    assert len(external)==3 and all('?' not in path for path in external)
+    fits(page)
+    assert not errors, errors
+    context.close()
+
+
+if __name__=='__main__':
+    screenshots=ROOT/'browser-checks'
     screenshots.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as temporary:
-        shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copytree(ROOT/'dist',Path(tmp)/'explainthelight')
+        server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=tmp))
+        threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
-                page = browser.new_page(viewport={"width": 1280, "height": 1000})
-                errors = []
-                page.on("pageerror", lambda error: errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
-                page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                for mode in ("light", "dark"):
-                    page.emulate_media(color_scheme=mode)
-                    for theme in ("forest", "clay", "orchid", "lagoon", "cobalt"):
-                        ratios = page.evaluate("""theme => {
-                          document.documentElement.dataset.theme = theme;
-                          function luminance(rgb) {
-                            const values = rgb.match(/[0-9]+/g).slice(0,3).map(n => n/255)
-                              .map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
-                            return .2126*values[0]+.7152*values[1]+.0722*values[2];
-                          }
-                          return [['body','body'],['#status','section'],['#input','#input'],['#sample','#sample']]
-                            .map(([fg,bg]) => {
-                              const a=luminance(getComputedStyle(document.querySelector(fg)).color);
-                              const b=luminance(getComputedStyle(document.querySelector(bg)).backgroundColor);
-                              return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
-                            });
-                        }""", theme)
-                        assert min(ratios) >= 4.5, (theme, mode, ratios)
-                assert not errors, errors
+                browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+                for width in [360,1280]:
+                    exercise(browser,f'http://127.0.0.1:{server.server_port}/explainthelight/',width,screenshots)
+                    print('Passed',width)
                 browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
         finally:
             server.shutdown()
-
-
-if __name__ == "__main__":
-    main()

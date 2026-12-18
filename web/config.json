@@ -1,0 +1,207 @@
+{
+  "sources": {
+    "fireball": "https://ssd-api.jpl.nasa.gov/fireball.api",
+    "kp": "https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "satellite": "https://coolcode.ca/satpasses/elements.json"
+  },
+  "maxOrbitHours": 48,
+  "minElevation": 10,
+  "places": [
+    {
+      "id": "calgary",
+      "name": "Calgary, AB",
+      "lat": 51.045,
+      "lon": -114.072,
+      "zone": "America/Edmonton"
+    },
+    {
+      "id": "charlottetown",
+      "name": "Charlottetown, PE",
+      "lat": 46.23459,
+      "lon": -63.1256,
+      "zone": "America/Halifax"
+    },
+    {
+      "id": "edmonton",
+      "name": "Edmonton, AB",
+      "lat": 53.55014,
+      "lon": -113.46871,
+      "zone": "America/Edmonton"
+    },
+    {
+      "id": "fredericton",
+      "name": "Fredericton, NB",
+      "lat": 45.94541,
+      "lon": -66.66558,
+      "zone": "America/Moncton"
+    },
+    {
+      "id": "halifax",
+      "name": "Halifax, NS",
+      "lat": 44.6488,
+      "lon": -63.5752,
+      "zone": "America/Halifax"
+    },
+    {
+      "id": "iqaluit",
+      "name": "Iqaluit, NU",
+      "lat": 63.74697,
+      "lon": -68.51727,
+      "zone": "America/Iqaluit"
+    },
+    {
+      "id": "langley",
+      "name": "Langley, BC",
+      "lat": 49.1044,
+      "lon": -122.6607,
+      "zone": "America/Vancouver"
+    },
+    {
+      "id": "montreal",
+      "name": "Montréal, QC",
+      "lat": 45.502,
+      "lon": -73.567,
+      "zone": "America/Toronto"
+    },
+    {
+      "id": "ottawa",
+      "name": "Ottawa, ON",
+      "lat": 45.421,
+      "lon": -75.697,
+      "zone": "America/Toronto"
+    },
+    {
+      "id": "quebec",
+      "name": "Québec, QC",
+      "lat": 46.81228,
+      "lon": -71.21454,
+      "zone": "America/Toronto"
+    },
+    {
+      "id": "regina",
+      "name": "Regina, SK",
+      "lat": 50.45008,
+      "lon": -104.6178,
+      "zone": "America/Regina"
+    },
+    {
+      "id": "saskatoon",
+      "name": "Saskatoon, SK",
+      "lat": 52.133,
+      "lon": -106.67,
+      "zone": "America/Regina"
+    },
+    {
+      "id": "st-johns",
+      "name": "St. John’s, NL",
+      "lat": 47.56494,
+      "lon": -52.70931,
+      "zone": "America/St_Johns"
+    },
+    {
+      "id": "surrey",
+      "name": "Surrey, BC",
+      "lat": 49.19,
+      "lon": -122.84889,
+      "zone": "America/Vancouver"
+    },
+    {
+      "id": "sydney",
+      "name": "Sydney, NS",
+      "lat": 46.1368,
+      "lon": -60.1942,
+      "zone": "America/Halifax"
+    },
+    {
+      "id": "the-pas",
+      "name": "The Pas, MB",
+      "lat": 53.825,
+      "lon": -101.254,
+      "zone": "America/Winnipeg"
+    },
+    {
+      "id": "toronto",
+      "name": "Toronto, ON",
+      "lat": 43.65333,
+      "lon": -79.38389,
+      "zone": "America/Toronto"
+    },
+    {
+      "id": "vancouver",
+      "name": "Vancouver, BC",
+      "lat": 49.2827,
+      "lon": -123.1207,
+      "zone": "America/Vancouver"
+    },
+    {
+      "id": "victoria",
+      "name": "Victoria, BC",
+      "lat": 48.4284,
+      "lon": -123.3656,
+      "zone": "America/Vancouver"
+    },
+    {
+      "id": "white-rock",
+      "name": "White Rock, BC",
+      "lat": 49.025,
+      "lon": -122.803,
+      "zone": "America/Vancouver"
+    },
+    {
+      "id": "whitehorse",
+      "name": "Whitehorse, YT",
+      "lat": 60.71611,
+      "lon": -135.05375,
+      "zone": "America/Whitehorse"
+    },
+    {
+      "id": "winnipeg",
+      "name": "Winnipeg, MB",
+      "lat": 49.8844,
+      "lon": -97.14704,
+      "zone": "America/Winnipeg"
+    },
+    {
+      "id": "yellowknife",
+      "name": "Yellowknife, NT",
+      "lat": 62.45411,
+      "lon": -114.37248,
+      "zone": "America/Yellowknife"
+    }
+  ],
+  "examples": [
+    {
+      "id": "manitoba",
+      "title": "Manitoba flash",
+      "site": "the-pas",
+      "day": "2026-09-10",
+      "at": "20:12:00",
+      "direction": "NE",
+      "shape": "streak",
+      "minutes": 5,
+      "edition": "2026-12-18"
+    },
+    {
+      "id": "storm",
+      "title": "May storm",
+      "site": "halifax",
+      "day": "2024-05-10",
+      "at": "22:30:00",
+      "direction": "N",
+      "shape": "curtain",
+      "minutes": 15,
+      "edition": "2026-12-18"
+    },
+    {
+      "id": "iss",
+      "title": "Vancouver ISS",
+      "site": "vancouver",
+      "day": "2026-12-17",
+      "at": "07:11:00",
+      "direction": "SW",
+      "shape": "glide",
+      "minutes": 5,
+      "edition": "2026-12-18"
+    }
+  ]
+}

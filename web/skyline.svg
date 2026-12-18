@@ -1,0 +1,46 @@
+<svg viewBox="0 0 760 218" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#344193" stop-opacity="0"/>
+   <stop offset=".53" stop-color="#5651aa" stop-opacity=".54"/>
+   <stop offset=".9" stop-color="#ce7d95" stop-opacity=".81"/>
+   <stop offset="1" stop-color="#faac83"/>
+  </linearGradient>
+  <linearGradient id="glow" x2=".23" y2="1">
+   <stop stop-color="#52ebd2" stop-opacity="0"/>
+   <stop offset=".67" stop-color="#52ebd2" stop-opacity=".15"/>
+   <stop offset="1" stop-color="#a9ffcc" stop-opacity=".55"/>
+  </linearGradient>
+  <linearGradient id="streak" x2="1" y2="0">
+   <stop stop-color="#fff1cf"/><stop offset="1" stop-color="#fff1cf" stop-opacity="0"/>
+  </linearGradient>
+  <path id="tree" d="M0 0l-4 13 3-1-6 13 5-2-7 14h18L2 23l5 2-6-13 3 1Z"/>
+  <pattern id="stars" width="252" height="142" patternUnits="userSpaceOnUse">
+    <g fill="#e8e4ff">
+      <circle cx="81" cy="25" r=".95"/><circle cx="33" cy="88" r=".7"/>
+      <circle cx="42" cy="40" r="1"/><circle cx="151" cy="13" r="1"/>
+      <circle cx="164" cy="83" r="1.2"/><circle cx="207" cy="67" r=".8"/>
+      <circle cx="232" cy="34" r=".65"/><circle cx="120" cy="126" r=".6"/>
+      <circle cx="135" cy="51" r=".8"/><circle cx="101" cy="93" r=".85"/>
+      <circle cx="58" cy="130" r="1"/><circle cx="218" cy="112" r=".8"/>
+    </g>
+  </pattern>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h760v218H0z"/>
+ <path fill="url(#stars)" opacity=".7" d="M0 0h760v159H0z"/>
+ <path fill="url(#glow)" d="M245 0Q397 75 492 12L760 0v89q-90 32-161 6Q548 77 485 141Q423 155 245 0"/>
+ <path fill="url(#glow)" d="M365 0Q598 26 760 0v58q-112-14-183 40T365 0"/>
+ <path fill="url(#streak)" d="M508 103Q639 8 701 0Q627 18 511 104Z"/>
+ <circle cx="510" cy="103" r="2.5" fill="#fff4dd"/>
+ <path fill="#3d3972" d="M0 155l92-30 51 11 20-7 65 22 86-8 16 7 69-17 31 9 46-8 69 17 47-10 20 6 61-20 30 5 57-19v105H0z"/>
+ <path fill="#252951" d="M0 139l70 7 108 35 38-14 61-3 45 15 86-27 36 14 29-8 55 15 36-6 110-18 37 5 49-25v89H0z"/>
+ <path fill="#0d1735" d="M0 139l130 35 65 2 68 19 115-3 27 3 39-4 40 5 80-9 75-18 57-8 64-18v75H0z"/>
+ <g fill="#0d1735">
+  <use href="#tree" transform="translate(714 88) scale(2.2)"/><use href="#tree" transform="translate(689 118) scale(1.3)"/>
+  <use href="#tree" transform="translate(743 59) scale(2.8)"/><use href="#tree" transform="translate(670 125) scale(1.5)"/>
+  <use href="#tree" transform="translate(659 137)"/><use href="#tree" transform="translate(638 148)"/>
+  <use href="#tree" transform="translate(24 75) scale(2.3)"/><use href="#tree" transform="translate(3 108) scale(1.3)"/>
+  <use href="#tree" transform="translate(53 110) scale(1.6)"/><use href="#tree" transform="translate(74 120) scale(1.4)"/>
+  <use href="#tree" transform="translate(87 139)"/><use href="#tree" transform="translate(108 129) scale(1.4)"/>
+ </g>
+</svg>
